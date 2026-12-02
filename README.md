@@ -23,6 +23,8 @@
 
 lean-abcbound states the abc conjecture of Masser and Oesterlé in Lean 4 against Mathlib. It also collects theorems that check the statement says what we intend.
 
+The name pairs `abc` with `bound`, referring directly to the inequality bound stated by the conjecture rather than claiming a completed proof.
+
 ## Status
 
 `Abc.ABCConjecture` is a `Prop`, and the conjecture is still open. The goal of this repository is a proof of it. We'll count the goal as reached when the library contains a theorem `Abc.abc : Abc.ABCConjecture` and its `#print axioms` output lists `propext`, `Classical.choice`, and `Quot.sound` only.
