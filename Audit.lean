@@ -1,6 +1,7 @@
 import Abc
 
 #print axioms Abc.rad_eq_radical
+#print axioms Abc.one_lt_rad_iff
 #print axioms Abc.rad_one
 #print axioms Abc.rad_twelve
 #print axioms Abc.rad_one_mul_eight_mul_nine
@@ -17,3 +18,6 @@ import Abc
 #print axioms Abc.abcConjecture_of_finite
 #print axioms Abc.finite_of_abcConjecture
 #print axioms Abc.abcConjecture_iff_finite
+#print axioms Abc.lt_abcQuality_iff
+#print axioms Abc.abcConjectureFinite_iff_quality
+#print axioms Abc.abcConjecture_iff_quality

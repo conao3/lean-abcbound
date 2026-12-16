@@ -1,4 +1,5 @@
 'Abc.rad_eq_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Abc.one_lt_rad_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Abc.rad_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Abc.rad_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Abc.rad_one_mul_eight_mul_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -15,3 +16,6 @@
 'Abc.abcConjecture_of_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Abc.finite_of_abcConjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Abc.abcConjecture_iff_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Abc.lt_abcQuality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Abc.abcConjectureFinite_iff_quality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Abc.abcConjecture_iff_quality' depends on axioms: [propext, Classical.choice, Quot.sound]

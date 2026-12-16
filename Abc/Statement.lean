@@ -1,10 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # The abc conjecture: statement
 
 This file states the abc conjecture of Masser and Oesterlé against Mathlib alone.
 -/
+
+@[expose] public section
 
 namespace Abc
 

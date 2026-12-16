@@ -7,11 +7,12 @@ The goal is a theorem `Abc.abc : Abc.ABCConjecture` whose `#print axioms` output
 | File | Content |
 |---|---|
 | `Abc/Statement.lean` | `rad` and `ABCConjecture` (constant form), over Mathlib alone |
-| `Abc/Sanity.lean` | values of `rad`, agreement with Mathlib's `radical`, failure of the bound once coprimality is removed |
-| `Abc/Radical.lean` | `rad_pos`, `rad_dvd`, `rad_le`, `rad_mul` for coprime factors, `rad_mul_mul_add` |
+| `Abc/Sanity.lean` | values of `rad` and failure of the bound once coprimality is removed |
+| `Abc/Radical.lean` | `rad_eq_radical`, `one_lt_rad_iff`, `rad_pos`, `rad_dvd`, `rad_le`, `rad_mul` for coprime factors, `rad_mul_mul_add` |
 | `Abc/Equivalent.lean` | `abcConjecture_iff_pairwise` (the hypotheses of formal-conjectures) and `abcConjecture_iff_finite` (the finiteness form) |
+| `Abc/Quality.lean` | `lt_abcQuality_iff` identifies the pointwise quality threshold with the strict power inequality; `abcConjectureFinite_iff_quality` and `abcConjecture_iff_quality` establish the corresponding finiteness equivalences. |
 
-A proof of any one of `ABCConjecture`, `ABCConjecturePairwise`, `ABCConjectureFinite` closes the goal through these equivalences.
+A proof of any one of `ABCConjecture`, `ABCConjecturePairwise`, `ABCConjectureFinite`, or `ABCConjectureQuality` closes the goal through these equivalences. The quality form uses the logarithmic threshold described in [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/ABC.lean).
 
 ## Small steps inside this repository
 
@@ -19,7 +20,6 @@ Each item is a theorem to prove over Mathlib alone. The plan next to it is the i
 
 | Target | Plan |
 |---|---|
-| The quality form: finitely many coprime triples with `log c / log (rad (a * b * c)) > 1 + ε`, as in `abc.variants.quality` of [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/ABC.lean), is equivalent to `ABCConjectureFinite` | Take logarithms. `c ≥ 2` gives `rad (a * b * c) ≥ 2`, so the denominator is positive. |
 | The exponent `1 + ε` is needed: `c < K * rad (a * b * c)` fails for every `K` | Use the triples `1 + (3 ^ (2 ^ n) - 1) = 3 ^ (2 ^ n)` for `n ≥ 1`, with `2 ^ (n + 2) ∣ 3 ^ (2 ^ n) - 1`. |
 | `ABCConjecture` implies that `x ^ n + y ^ n = z ^ n` has no coprime positive solutions for all large `n` | Apply the bound to `(x ^ n, y ^ n, z ^ n)` with `rad (x * y * z) ≤ z ^ 3`. Mathlib states the equation in `Mathlib/NumberTheory/FLT/Basic.lean`. |
 | The Szpiro conjecture for elliptic curves over `ℚ`, as a statement | Mathlib has minimal Weierstrass equations (`Mathlib/AlgebraicGeometry/EllipticCurve/Reduction.lean`) and heights (`Mathlib/NumberTheory/Height/`). The conductor of an elliptic curve is the definition to add first. |

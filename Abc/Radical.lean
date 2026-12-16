@@ -6,6 +6,13 @@ import Abc.Statement
 
 namespace Abc
 
+theorem rad_eq_radical (n : ℕ) : rad n = UniqueFactorizationMonoid.radical n :=
+  (Nat.radical_eq_prod_primeFactors).symm
+
+/-- The radical exceeds one exactly when its argument does. -/
+theorem one_lt_rad_iff {n : ℕ} : 1 < rad n ↔ 1 < n := by
+  rw [rad_eq_radical, Nat.one_lt_radical_iff]
+
 theorem rad_pos (n : ℕ) : 0 < rad n :=
   Finset.prod_pos fun _ hp => (Nat.prime_of_mem_primeFactors hp).pos
 

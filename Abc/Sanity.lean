@@ -1,13 +1,10 @@
-import Abc.Statement
+import Abc.Radical
 
 /-!
 # Checks that the statement says what is intended
 -/
 
 namespace Abc
-
-theorem rad_eq_radical (n : ℕ) : rad n = UniqueFactorizationMonoid.radical n :=
-  (Nat.radical_eq_prod_primeFactors).symm
 
 theorem rad_one : rad 1 = 1 := by decide +kernel
 
