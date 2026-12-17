@@ -35,6 +35,7 @@ check-source:
 
 check-audit audit: check-source
 	lake --wfail build
+	leankeel --output text source check-source --config leankeel.toml --paths Abc.lean Abc Audit.lean Test.lean
 	@set -eu; \
 	output=$$(mktemp ./audit.expected.XXXXXX); \
 	trap 'rm -f "$$output"' EXIT; \

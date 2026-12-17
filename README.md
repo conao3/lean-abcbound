@@ -62,7 +62,9 @@ This is the constant form of the conjecture. It has the same shape as `abc.varia
 $ nix develop --command make check
 ```
 
-`make check` checks flake formatting and obtains the prebuilt Mathlib cache. It then runs `make check-local`, which builds the library with warnings treated as errors, validates the axiom audit against the allowed Lean axioms and `audit.expected`, and type-checks the public API examples in `Test.lean`. With Mathlib and Lean already available, run `make check-local` directly to skip the cache download and Nix formatting check. `make audit` updates `audit.expected` only after the build and axiom validation pass.
+`make check` checks flake formatting and obtains the prebuilt Mathlib cache. It then runs `make check-local`, which builds the library with warnings treated as errors, checks the library, audit and examples with leankeel, validates the axiom audit against the allowed Lean axioms and `audit.expected`, and type-checks the public API examples in `Test.lean`. With Mathlib and Lean already available, run `make check-local` directly to skip the cache download and Nix formatting check. `make audit` updates `audit.expected` only after the build and axiom validation pass.
+
+The six rules in `leankeel.toml` reject proof holes, custom and nonstandard axioms, unsafe declarations, external declarations and `implementedBy` overrides.
 
 ## License
 
