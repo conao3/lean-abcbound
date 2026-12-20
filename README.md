@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="lean-abcbound: the abc conjecture, stated in Lean 4 against Mathlib" width="880">
+  <img src="docs/assets/banner.png" alt="abcbound: the abc conjecture, stated in Lean 4 against Mathlib" width="880">
 </p>
 
 <p align="center"><strong>The abc conjecture, stated in Lean 4 against Mathlib, with checks on what the statement says</strong></p>
@@ -19,9 +19,9 @@
   <a href="#commands">Commands</a>
 </p>
 
-# lean-abcbound
+# abcbound
 
-lean-abcbound states the abc conjecture of Masser and Oesterlé in Lean 4 against Mathlib. It also collects theorems that check the statement says what we intend.
+abcbound states the abc conjecture of Masser and Oesterlé in Lean 4 against Mathlib. It also collects theorems that check the statement says what we intend.
 
 The name pairs `abc` with `bound`, referring directly to the inequality bound stated by the conjecture rather than claiming a completed proof.
 
