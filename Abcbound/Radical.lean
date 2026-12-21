@@ -1,10 +1,10 @@
-import Abc.Statement
+import Abcbound.Statement
 
 /-!
 # Basic facts about `rad`
 -/
 
-namespace Abc
+namespace Abcbound
 
 theorem rad_eq_radical (n : ℕ) : rad n = UniqueFactorizationMonoid.radical n :=
   (Nat.radical_eq_prod_primeFactors).symm
@@ -36,4 +36,4 @@ theorem rad_mul_mul_add {a b : ℕ} (h : a.Coprime b) :
   have hc : (a * b).Coprime (a + b) := Nat.Coprime.mul_left ha hb
   rw [rad_mul hc, rad_mul h]
 
-end Abc
+end Abcbound

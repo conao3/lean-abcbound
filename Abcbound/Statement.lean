@@ -10,7 +10,7 @@ This file states the abc conjecture of Masser and Oesterlé against Mathlib alon
 
 @[expose] public section
 
-namespace Abc
+namespace Abcbound
 
 /-- The radical of `n`: the product of the distinct primes dividing `n`. -/
 def rad (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, p
@@ -21,4 +21,4 @@ def ABCConjecture : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ K : ℝ, ∀ a b c : ℕ, 0 < a → 0 < b → a.Coprime b → a + b = c →
     (c : ℝ) < K * (rad (a * b * c) : ℝ) ^ (1 + ε)
 
-end Abc
+end Abcbound

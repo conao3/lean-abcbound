@@ -27,11 +27,11 @@ The name pairs `abc` with `bound`, referring directly to the inequality bound st
 
 ## Status
 
-`Abc.ABCConjecture` is a `Prop`, and the conjecture is still open. The goal of this repository is a proof of it. We'll count the goal as reached when the library contains a theorem `Abc.abc : Abc.ABCConjecture` and its `#print axioms` output lists `propext`, `Classical.choice`, and `Quot.sound` only.
+`Abcbound.ABCConjecture` is a `Prop`, and the conjecture is still open. The goal of this repository is a proof of it. We'll count the goal as reached when the library contains a theorem `Abcbound.abc : Abcbound.ABCConjecture` and its `#print axioms` output lists `propext`, `Classical.choice`, and `Quot.sound` only.
 
 ## The statement
 
-`Abc/Statement.lean` imports Mathlib alone.
+`Abcbound/Statement.lean` imports Mathlib alone.
 
 ```lean
 def rad (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, p
@@ -45,10 +45,10 @@ This is the constant form of the conjecture. It has the same shape as `abc.varia
 
 ## Checked results
 
-- `Abc/Sanity.lean`: values of `rad` on concrete inputs, and `not_bound_without_coprime`. That theorem shows the bound fails once you drop the coprimality hypothesis, with `2 ^ n + 2 ^ n = 2 ^ (n + 1)` as the witness.
-- `Abc/Radical.lean`: agreement with Mathlib's `UniqueFactorizationMonoid.radical` on `ℕ` (`rad_eq_radical`), positivity and the threshold at one (`rad_pos`, `one_lt_rad_iff`), divisibility and the upper bound (`rad_dvd`, `rad_le`), and multiplication for coprime factors (`rad_mul`, `rad_mul_mul_add`).
-- `Abc/Equivalent.lean`: `abcConjecture_iff_pairwise` and `abcConjecture_iff_finite`. The first covers the statement with `c` positive and `{a, b, c}` pairwise coprime. The second covers the form where, for every `ε > 0`, finitely many coprime triples satisfy `rad (a * b * c) ^ (1 + ε) < c`.
-- `Abc/Quality.lean`: `abcQuality a b c` is `log c / log (rad (a * b * c))`. For positive summands with `a + b = c`, `lt_abcQuality_iff` proves that the quality exceeds `q` exactly when `rad (a * b * c) ^ q < c`. The resulting quality finiteness statement is equivalent to the other forms (`abcConjectureFinite_iff_quality`, `abcConjecture_iff_quality`); the equivalence does not prove either statement.
+- `Abcbound/Sanity.lean`: values of `rad` on concrete inputs, and `not_bound_without_coprime`. That theorem shows the bound fails once you drop the coprimality hypothesis, with `2 ^ n + 2 ^ n = 2 ^ (n + 1)` as the witness.
+- `Abcbound/Radical.lean`: agreement with Mathlib's `UniqueFactorizationMonoid.radical` on `ℕ` (`rad_eq_radical`), positivity and the threshold at one (`rad_pos`, `one_lt_rad_iff`), divisibility and the upper bound (`rad_dvd`, `rad_le`), and multiplication for coprime factors (`rad_mul`, `rad_mul_mul_add`).
+- `Abcbound/Equivalent.lean`: `abcConjecture_iff_pairwise` and `abcConjecture_iff_finite`. The first covers the statement with `c` positive and `{a, b, c}` pairwise coprime. The second covers the form where, for every `ε > 0`, finitely many coprime triples satisfy `rad (a * b * c) ^ (1 + ε) < c`.
+- `Abcbound/Quality.lean`: `abcQuality a b c` is `log c / log (rad (a * b * c))`. For positive summands with `a + b = c`, `lt_abcQuality_iff` proves that the quality exceeds `q` exactly when `rad (a * b * c) ^ q < c`. The resulting quality finiteness statement is equivalent to the other forms (`abcConjectureFinite_iff_quality`, `abcConjecture_iff_quality`); the equivalence does not prove either statement.
 
 `audit.expected` records the axioms each of these theorems depends on.
 

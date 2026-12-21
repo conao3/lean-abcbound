@@ -1,10 +1,10 @@
-import Abc.Radical
+import Abcbound.Radical
 
 /-!
 # Equivalent forms of the statement
 -/
 
-namespace Abc
+namespace Abcbound
 
 /-- The constant form with the hypotheses written as in `abc.variants.lt_constant_mul` of
 google-deepmind/formal-conjectures: `c` positive and `{a, b, c}` pairwise coprime. -/
@@ -107,4 +107,4 @@ theorem finite_of_abcConjecture (h : ABCConjecture) : ABCConjectureFinite := by
 theorem abcConjecture_iff_finite : ABCConjecture ↔ ABCConjectureFinite :=
   ⟨finite_of_abcConjecture, abcConjecture_of_finite⟩
 
-end Abc
+end Abcbound

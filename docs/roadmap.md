@@ -1,16 +1,16 @@
 # Roadmap
 
-The goal is a theorem `Abc.abc : Abc.ABCConjecture` whose `#print axioms` output lists `propext`, `Classical.choice`, and `Quot.sound` only. This page records what the library holds and where each remaining piece of work starts.
+The goal is a theorem `Abcbound.abc : Abcbound.ABCConjecture` whose `#print axioms` output lists `propext`, `Classical.choice`, and `Quot.sound` only. This page records what the library holds and where each remaining piece of work starts.
 
 ## What the library holds
 
 | File | Content |
 |---|---|
-| `Abc/Statement.lean` | `rad` and `ABCConjecture` (constant form), over Mathlib alone |
-| `Abc/Sanity.lean` | values of `rad` and failure of the bound once coprimality is removed |
-| `Abc/Radical.lean` | `rad_eq_radical`, `one_lt_rad_iff`, `rad_pos`, `rad_dvd`, `rad_le`, `rad_mul` for coprime factors, `rad_mul_mul_add` |
-| `Abc/Equivalent.lean` | `abcConjecture_iff_pairwise` (the hypotheses of formal-conjectures) and `abcConjecture_iff_finite` (the finiteness form) |
-| `Abc/Quality.lean` | `lt_abcQuality_iff` identifies the pointwise quality threshold with the strict power inequality; `abcConjectureFinite_iff_quality` and `abcConjecture_iff_quality` establish the corresponding finiteness equivalences. |
+| `Abcbound/Statement.lean` | `rad` and `ABCConjecture` (constant form), over Mathlib alone |
+| `Abcbound/Sanity.lean` | values of `rad` and failure of the bound once coprimality is removed |
+| `Abcbound/Radical.lean` | `rad_eq_radical`, `one_lt_rad_iff`, `rad_pos`, `rad_dvd`, `rad_le`, `rad_mul` for coprime factors, `rad_mul_mul_add` |
+| `Abcbound/Equivalent.lean` | `abcConjecture_iff_pairwise` (the hypotheses of formal-conjectures) and `abcConjecture_iff_finite` (the finiteness form) |
+| `Abcbound/Quality.lean` | `lt_abcQuality_iff` identifies the pointwise quality threshold with the strict power inequality; `abcConjectureFinite_iff_quality` and `abcConjecture_iff_quality` establish the corresponding finiteness equivalences. |
 
 A proof of any one of `ABCConjecture`, `ABCConjecturePairwise`, `ABCConjectureFinite`, or `ABCConjectureQuality` closes the goal through these equivalences. The quality form uses the logarithmic threshold described in [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/ABC.lean).
 
@@ -42,11 +42,11 @@ Stage 1 decides whether this route proves the conjecture. Stages 4 and 5 are the
 
 ## The route through a new proof
 
-The Lean proof of the Riemann Hypothesis released on 20 November 2026 is the model for how a result of this size is accepted: a statement file over Mathlib alone, a comparison of the proved theorem against that statement, and several independent kernels on an exported proof ([joint statement of the Lean FRO and the Mathlib Initiative](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/), [verification files](https://math.mit.edu/~drew/grh/)). `Abc/Statement.lean` plays the role of the statement file here.
+The Lean proof of the Riemann Hypothesis released on 20 November 2026 is the model for how a result of this size is accepted: a statement file over Mathlib alone, a comparison of the proved theorem against that statement, and several independent kernels on an exported proof ([joint statement of the Lean FRO and the Mathlib Initiative](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/), [verification files](https://math.mit.edu/~drew/grh/)). `Abcbound/Statement.lean` plays the role of the statement file here.
 
 ## Related results in Mathlib
 
-- `UniqueFactorizationMonoid.radical` (`Mathlib/RingTheory/Radical/`), equal to `Abc.rad` on `ℕ` by `Abc.rad_eq_radical`.
+- `UniqueFactorizationMonoid.radical` (`Mathlib/RingTheory/Radical/`), equal to `Abcbound.rad` on `ℕ` by `Abcbound.rad_eq_radical`.
 - `Polynomial.abc`, the Mason–Stothers theorem (`Mathlib/NumberTheory/FLT/MasonStothers.lean`): the analogue of the conjecture for polynomials.
 - Heights (`Mathlib/NumberTheory/Height/`) and elliptic curves (`Mathlib/AlgebraicGeometry/EllipticCurve/`).
 

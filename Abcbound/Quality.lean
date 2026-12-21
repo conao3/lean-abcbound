@@ -1,10 +1,10 @@
-import Abc.Equivalent
+import Abcbound.Equivalent
 
 /-!
 # The quality form of the abc conjecture
 -/
 
-namespace Abc
+namespace Abcbound
 
 /-- The logarithmic quality of a triple. For positive summands with `a + b = c`,
 the denominator is strictly positive. -/
@@ -48,4 +48,4 @@ theorem abcConjectureFinite_iff_quality : ABCConjectureFinite ↔ ABCConjectureQ
 theorem abcConjecture_iff_quality : ABCConjecture ↔ ABCConjectureQuality :=
   abcConjecture_iff_finite.trans abcConjectureFinite_iff_quality
 
-end Abc
+end Abcbound

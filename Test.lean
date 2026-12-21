@@ -1,10 +1,10 @@
-import Abc
+import Abcbound
 
 /-!
 # Regression checks for the public entry point
 -/
 
-open Abc
+open Abcbound
 
 -- The smallest positive triple has quality exactly one, not above one.
 example : ¬ 1 < abcQuality 1 1 2 := by

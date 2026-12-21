@@ -12,7 +12,7 @@ check-local: check-audit
 check-source:
 	@set -eu; \
 	if grep -nE '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$$)|(^|[[:space:]])axiom[[:space:]]' \
-		Abc.lean Abc/*.lean; then \
+		Abcbound.lean Abcbound/*.lean; then \
 		printf 'Forbidden proof or declaration syntax\n' >&2; \
 		exit 1; \
 	else \
@@ -20,14 +20,14 @@ check-source:
 	fi
 	@set -eu; missing=$$(awk ' \
 		FNR == NR { \
-			if (/^#print axioms Abc\./) { sub(/^#print axioms Abc\./, ""); sub(/[[:space:]].*/, ""); audited[$$0] = 1 } \
+			if (/^#print axioms Abcbound\./) { sub(/^#print axioms Abcbound\./, ""); sub(/[[:space:]].*/, ""); audited[$$0] = 1 } \
 			next \
 		} \
 		/^[[:space:]]*(theorem|lemma)[[:space:]]/ { \
 			sub(/^[[:space:]]*(theorem|lemma)[[:space:]]+/, ""); sub(/[[:space:]:({].*/, ""); \
 			if (!($$0 in audited)) print $$0 \
 		} \
-	' Audit.lean Abc.lean Abc/*.lean); \
+	' Audit.lean Abcbound.lean Abcbound/*.lean); \
 	if [ -n "$$missing" ]; then \
 		printf 'Unaudited theorems (missing #print axioms in Audit.lean):\n%s\n' "$$missing" >&2; \
 		exit 1; \
@@ -35,7 +35,7 @@ check-source:
 
 check-audit audit: check-source
 	lake --wfail build
-	leankeel --output text source check-source --config leankeel.toml --paths Abc.lean Abc Audit.lean Test.lean
+	leankeel --output text source check-source --config leankeel.toml --paths Abcbound.lean Abcbound Audit.lean Test.lean
 	@set -eu; \
 	output=$$(mktemp ./audit.expected.XXXXXX); \
 	trap 'rm -f "$$output"' EXIT; \

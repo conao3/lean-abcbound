@@ -1,10 +1,10 @@
-import Abc.Radical
+import Abcbound.Radical
 
 /-!
 # Checks that the statement says what is intended
 -/
 
-namespace Abc
+namespace Abcbound
 
 theorem rad_one : rad 1 = 1 := by decide +kernel
 
@@ -34,4 +34,4 @@ theorem not_bound_without_coprime :
   push_cast at h1
   linarith
 
-end Abc
+end Abcbound
