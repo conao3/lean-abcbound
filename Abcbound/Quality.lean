@@ -7,7 +7,8 @@ import Abcbound.Equivalent
 namespace Abcbound
 
 /-- The logarithmic quality of a triple. For positive summands with `a + b = c`,
-the denominator is strictly positive. -/
+the denominator is strictly positive. On degenerate inputs where `a * b * c ≤ 1` or `c = 0`,
+`Real.log 0 = 0`, `Real.log 1 = 0`, and Lean's division by zero convention yield `0`. -/
 noncomputable def abcQuality (a b c : ℕ) : ℝ :=
   Real.log (c : ℝ) / Real.log (rad (a * b * c) : ℝ)
 
@@ -34,6 +35,7 @@ def ABCConjectureQuality : Prop :=
   ∀ ε : ℝ, 0 < ε → {t : ℕ × ℕ × ℕ | 0 < t.1 ∧ 0 < t.2.1 ∧ t.1.Coprime t.2.1 ∧
     t.1 + t.2.1 = t.2.2 ∧ 1 + ε < abcQuality t.1 t.2.1 t.2.2}.Finite
 
+/-- The finiteness form and the quality form of the abc conjecture are equivalent. -/
 theorem abcConjectureFinite_iff_quality : ABCConjectureFinite ↔ ABCConjectureQuality := by
   constructor
   · intro h ε hε
@@ -45,6 +47,7 @@ theorem abcConjectureFinite_iff_quality : ABCConjectureFinite ↔ ABCConjectureQ
     rintro ⟨a, b, c⟩ ⟨ha, hb, hab, hsum, hr⟩
     exact ⟨ha, hb, hab, hsum, (lt_abcQuality_iff ha hb hsum).mpr hr⟩
 
+/-- The constant form and the quality form of the abc conjecture are equivalent. -/
 theorem abcConjecture_iff_quality : ABCConjecture ↔ ABCConjectureQuality :=
   abcConjecture_iff_finite.trans abcConjectureFinite_iff_quality
 

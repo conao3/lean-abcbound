@@ -6,12 +6,16 @@ import Abcbound.Radical
 
 namespace Abcbound
 
+/-- The radical of `1` is `1`. -/
 theorem rad_one : rad 1 = 1 := by decide +kernel
 
+/-- The radical of `12` is `2 * 3 = 6`. -/
 theorem rad_twelve : rad 12 = 6 := by decide +kernel
 
+/-- For the triple `(1, 8, 9)`, `rad (1 * 8 * 9) = 6`. -/
 theorem rad_one_mul_eight_mul_nine : rad (1 * 8 * 9) = 6 := by decide +kernel
 
+/-- Every positive power of `2` has radical `2`. -/
 theorem rad_two_pow (n : ℕ) (hn : n ≠ 0) : rad (2 ^ n) = 2 := by
   simp [rad, Nat.primeFactors_prime_pow hn Nat.prime_two]
 

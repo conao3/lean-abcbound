@@ -19,6 +19,7 @@ def ABCConjectureFinite : Prop :=
   ∀ ε : ℝ, 0 < ε → {t : ℕ × ℕ × ℕ | 0 < t.1 ∧ 0 < t.2.1 ∧ t.1.Coprime t.2.1 ∧
     t.1 + t.2.1 = t.2.2 ∧ (rad (t.1 * t.2.1 * t.2.2) : ℝ) ^ (1 + ε) < t.2.2}.Finite
 
+/-- When `0 < a` and `a + b = c`, pairwise coprimality of `{a, b, c}` reduces to `a.Coprime b`. -/
 theorem pairwise_coprime_iff {a b c : ℕ} (ha : 0 < a) (h : a + b = c) :
     ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ↔ a.Coprime b := by
   subst h
@@ -41,6 +42,7 @@ theorem pairwise_coprime_iff {a b c : ℕ} (ha : 0 < a) (h : a + b = c) :
         | assumption
         | exact Nat.Coprime.symm (by assumption)
 
+/-- The constant form is equivalent to its pairwise-coprime formulation. -/
 theorem abcConjecture_iff_pairwise : ABCConjecture ↔ ABCConjecturePairwise := by
   constructor
   · intro h ε hε
@@ -51,6 +53,7 @@ theorem abcConjecture_iff_pairwise : ABCConjecture ↔ ABCConjecturePairwise := 
     exact ⟨K, fun a b c ha hb hc hs =>
       hK a b c ha hb (by omega) ((pairwise_coprime_iff ha hs).mpr hc) hs⟩
 
+/-- The finiteness form implies the constant form by bounding the finitely many exceptions. -/
 theorem abcConjecture_of_finite (h : ABCConjectureFinite) : ABCConjecture := by
   intro ε hε
   have hfin := h ε hε
@@ -71,6 +74,7 @@ theorem abcConjecture_of_finite (h : ABCConjectureFinite) : ABCConjecture := by
   · rw [not_lt] at hlt
     linarith
 
+/-- The constant form at `ε / 2` implies the finiteness form at `ε`. -/
 theorem finite_of_abcConjecture (h : ABCConjecture) : ABCConjectureFinite := by
   intro ε hε
   obtain ⟨K, hK⟩ := h (ε / 2) (by positivity)
@@ -104,6 +108,7 @@ theorem finite_of_abcConjecture (h : ABCConjecture) : ABCConjectureFinite := by
   simp only [Set.mem_Iic, Prod.mk_le_mk]
   omega
 
+/-- The constant form and the finiteness form of the abc conjecture are equivalent. -/
 theorem abcConjecture_iff_finite : ABCConjecture ↔ ABCConjectureFinite :=
   ⟨finite_of_abcConjecture, abcConjecture_of_finite⟩
 

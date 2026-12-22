@@ -12,7 +12,8 @@ This file states the abc conjecture of Masser and Oesterlé against Mathlib alon
 
 namespace Abcbound
 
-/-- The radical of `n`: the product of the distinct primes dividing `n`. -/
+/-- The radical of `n`: the product of the distinct primes dividing `n`.
+For `n = 0`, `0.primeFactors = ∅`, so the empty product convention gives `rad 0 = 1`. -/
 def rad (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, p
 
 /-- The abc conjecture: for every `ε > 0` there is a constant `K` such that every triple of
