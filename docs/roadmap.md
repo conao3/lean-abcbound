@@ -7,10 +7,10 @@ The goal is a theorem `Abcbound.abc : Abcbound.ABCConjecture` whose `#print axio
 | File | Content |
 |---|---|
 | `Abcbound/Statement.lean` | `rad` and `ABCConjecture` (constant form), over Mathlib alone |
-| `Abcbound/Sanity.lean` | values of `rad` and failure of the bound once coprimality is removed |
-| `Abcbound/Radical.lean` | `rad_eq_radical`, `one_lt_rad_iff`, `rad_pos`, `rad_dvd`, `rad_le`, `rad_mul` for coprime factors, `rad_mul_mul_add` |
-| `Abcbound/Equivalent.lean` | `abcConjecture_iff_pairwise` (the hypotheses of formal-conjectures) and `abcConjecture_iff_finite` (the finiteness form) |
-| `Abcbound/Quality.lean` | `lt_abcQuality_iff` identifies the pointwise quality threshold with the strict power inequality; `abcConjectureFinite_iff_quality` and `abcConjecture_iff_quality` establish the corresponding finiteness equivalences. |
+| `Abcbound/Sanity.lean` | `rad_one`, `rad_twelve`, `rad_one_mul_eight_mul_nine`, `rad_two_pow`, and `not_bound_without_coprime` (failure of the bound once coprimality is removed) |
+| `Abcbound/Radical.lean` | `rad_eq_radical`, `rad_zero`, `rad_prime`, `one_lt_rad_iff`, `rad_pos`, `rad_dvd`, `rad_le`, `rad_mul` for coprime factors, `one_le_rad_cast`, `rad_mul_mul_add` |
+| `Abcbound/Equivalent.lean` | `pairwise_coprime_iff`, `abcConjecture_iff_pairwise` (the hypotheses of formal-conjectures), `abcConjecture_of_finite`, `finite_of_abcConjecture`, and `abcConjecture_iff_finite` (the finiteness form) |
+| `Abcbound/Quality.lean` | `lt_abcQuality_iff` (pointwise quality threshold vs. strict power inequality), `abcConjectureFinite_iff_quality`, and `abcConjecture_iff_quality` (finiteness equivalences) |
 
 A proof of any one of `ABCConjecture`, `ABCConjecturePairwise`, `ABCConjectureFinite`, or `ABCConjectureQuality` closes the goal through these equivalences. The quality form uses the logarithmic threshold described in [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/ABC.lean).
 
