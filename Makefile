@@ -10,28 +10,7 @@ check-local: check-audit
 	lake env lean -DwarningAsError=true Test.lean
 
 check-source:
-	@set -eu; \
-	if grep -nE '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$$)|(^|[[:space:]])axiom[[:space:]]' \
-		Abcbound.lean Abcbound/*.lean; then \
-		printf 'Forbidden proof or declaration syntax\n' >&2; \
-		exit 1; \
-	else \
-		test "$$?" -eq 1; \
-	fi
-	@set -eu; missing=$$(awk ' \
-		FNR == NR { \
-			if (/^#print axioms Abcbound\./) { sub(/^#print axioms Abcbound\./, ""); sub(/[[:space:]].*/, ""); audited[$$0] = 1 } \
-			next \
-		} \
-		/^[[:space:]]*(theorem|lemma)[[:space:]]/ { \
-			sub(/^[[:space:]]*(theorem|lemma)[[:space:]]+/, ""); sub(/[[:space:]:({].*/, ""); \
-			if (!($$0 in audited)) print $$0 \
-		} \
-	' Audit.lean Abcbound.lean Abcbound/*.lean); \
-	if [ -n "$$missing" ]; then \
-		printf 'Unaudited theorems (missing #print axioms in Audit.lean):\n%s\n' "$$missing" >&2; \
-		exit 1; \
-	fi
+	sh scripts/check-source.sh
 
 check-audit audit: check-source
 	lake --wfail build
@@ -40,7 +19,7 @@ check-audit audit: check-source
 	output=$$(mktemp ./audit.expected.XXXXXX); \
 	trap 'rm -f "$$output"' EXIT; \
 	lake env lean -DwarningAsError=true Audit.lean > "$$output"; \
-	awk -f scripts/check-axioms.awk "$$output"; \
+	sh scripts/check-source.sh --verify-output "$$output"; \
 	if [ "$@" = audit ]; then \
 		chmod 644 "$$output"; \
 		mv "$$output" audit.expected; \
