@@ -1,31 +1,61 @@
-.PHONY: check check-local check-source check-audit fmt audit
+.DEFAULT_GOAL := help
 
+.PHONY: help
+help:
+	@printf '%s\n' \
+		'Targets:' \
+		'  check               Check formatting, fetch Mathlib cache, and run check-local' \
+		'  check-local         Run Lean build, kernel replay, leankeel, axiom audit, and Test.lean' \
+		'  check-source        Validate Lean source hygiene, versions, and audit guard tests' \
+		'  check-audit         Build, replay Abcbound in leanchecker, and diff axiom output' \
+		'  check-kernel-fresh  Replay Abcbound and transitive dependencies in leanchecker --fresh' \
+		'  audit               Rebuild and update audit.expected after axiom validation passes' \
+		'  fmt                 Format Nix files with nix fmt'
+
+.PHONY: check
 check:
 	nix fmt -- --ci
 	lake exe cache get
 	$(MAKE) check-local
 
 # Run the Lean checks with an already populated Mathlib cache.
+.PHONY: check-local
 check-local: check-audit
 	lake env lean -DwarningAsError=true Test.lean
 
+.PHONY: check-source
 check-source:
 	sh scripts/check-source.sh
 
-check-audit audit: check-source
+.PHONY: check-audit
+check-audit: check-source
 	lake --wfail build
+	lake env leanchecker Abcbound
 	leankeel --output text source check-source --config leankeel.toml --paths Abcbound.lean Abcbound Audit.lean Test.lean
 	@set -eu; \
-	output=$$(mktemp ./audit.expected.XXXXXX); \
+	output=$$(mktemp "$${TMPDIR:-/tmp}/abcbound-audit.XXXXXX"); \
 	trap 'rm -f "$$output"' EXIT; \
 	lake env lean -DwarningAsError=true Audit.lean > "$$output"; \
 	sh scripts/check-source.sh --verify-output "$$output"; \
-	if [ "$@" = audit ]; then \
-		chmod 644 "$$output"; \
-		mv "$$output" audit.expected; \
-	else \
-		diff -u audit.expected "$$output"; \
-	fi
+	diff -u audit.expected "$$output"
 
+.PHONY: check-kernel-fresh
+check-kernel-fresh:
+	lake --wfail build
+	lake env leanchecker --fresh Abcbound
+
+.PHONY: audit
+audit: check-source
+	lake --wfail build
+	lake env leanchecker Abcbound
+	leankeel --output text source check-source --config leankeel.toml --paths Abcbound.lean Abcbound Audit.lean Test.lean
+	@set -eu; \
+	output=$$(mktemp "$${TMPDIR:-/tmp}/abcbound-audit.XXXXXX"); \
+	trap 'rm -f "$$output"' EXIT; \
+	lake env lean -DwarningAsError=true Audit.lean > "$$output"; \
+	sh scripts/check-source.sh --verify-output "$$output"; \
+	install -m 644 "$$output" audit.expected
+
+.PHONY: fmt
 fmt:
 	nix fmt

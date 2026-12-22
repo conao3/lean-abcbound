@@ -1,4 +1,4 @@
 /.lake
-result
+/result*
 .direnv
 .claude-dev
