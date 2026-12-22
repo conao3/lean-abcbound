@@ -1,6 +1,10 @@
 name = "abcbound"
 defaultTargets = ["Abcbound"]
 
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
