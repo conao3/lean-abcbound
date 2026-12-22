@@ -26,11 +26,17 @@
           adapter = pkgs.writeShellScript "leankeel-adapter" ''
             exec ${pkgs.elan}/bin/lean --run ${inputs.leankeel}/native/Main.lean
           '';
-          leankeel = inputs.leankeel.packages.${system}.default.overrideAttrs (_: {
-            postInstall = ''
-              wrapProgram $out/bin/leankeel --set LEANKEEL_ADAPTER ${adapter}
+          upstreamLeankeel = inputs.leankeel.packages.${system}.default;
+          leankeel = pkgs.symlinkJoin {
+            name = "leankeel";
+            paths = [ upstreamLeankeel ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = ''
+              rm "$out/bin/leankeel"
+              makeWrapper "${upstreamLeankeel}/bin/.leankeel-wrapped" "$out/bin/leankeel" \
+                --set LEANKEEL_ADAPTER "${adapter}"
             '';
-          });
+          };
         in
         {
           devShells.default = pkgs.mkShell {
