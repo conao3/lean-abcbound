@@ -47,7 +47,7 @@ check-audit: check-source
 .PHONY: check-kernel-fresh
 check-kernel-fresh:
 	lake --wfail build
-	lake env leanchecker --fresh Abcbound
+	$(LEANCHECKER) --fresh Abcbound
 
 .PHONY: audit
 audit: check-source
