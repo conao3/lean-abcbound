@@ -27,10 +27,15 @@ check-local: check-audit
 check-source:
 	sh scripts/check-source.sh
 
+# Replay modules one at a time. leanchecker replays them concurrently by default, and
+# overlapping Mathlib imports cannot share the fixed .olean mappings, so each one copies them
+# to the heap. Four threads need over 14 GB, one needs 0.3 GB. Every module is still replayed.
+LEANCHECKER := LEAN_NUM_THREADS=1 lake env leanchecker
+
 .PHONY: check-audit
 check-audit: check-source
 	lake --wfail build
-	lake env leanchecker Abcbound
+	$(LEANCHECKER) Abcbound
 	leankeel --output text source check-source --config leankeel.toml --paths Abcbound.lean Abcbound Audit.lean Test.lean
 	@set -eu; \
 	output=$$(mktemp "$${TMPDIR:-/tmp}/abcbound-audit.XXXXXX"); \
@@ -47,7 +52,7 @@ check-kernel-fresh:
 .PHONY: audit
 audit: check-source
 	lake --wfail build
-	lake env leanchecker Abcbound
+	$(LEANCHECKER) Abcbound
 	leankeel --output text source check-source --config leankeel.toml --paths Abcbound.lean Abcbound Audit.lean Test.lean
 	@set -eu; \
 	output=$$(mktemp "$${TMPDIR:-/tmp}/abcbound-audit.XXXXXX"); \
