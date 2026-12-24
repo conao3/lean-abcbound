@@ -8,7 +8,7 @@
   <a href="https://github.com/conao3/lean-abcbound/actions/workflows/ci.yml"><img src="https://github.com/conao3/lean-abcbound/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/lean-abcbound" alt="License: Apache-2.0"></a>
   <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean-v4.35.0-blue" alt="Lean v4.35.0"></a>
-  <a href="https://github.com/conao3/lean-abcbound/stargazers"><img src="https://img.shields.io/github/stars/conao3/lean-abcbound?style=flat" alt="GitHub stars"></a>
+  <a href="https://github.com/conao3/lean-abcbound"><img src="https://img.shields.io/github/stars/conao3/lean-abcbound?style=flat" alt="GitHub stars"></a>
 </p>
 
 <p align="center">
