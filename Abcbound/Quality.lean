@@ -1,8 +1,12 @@
-import Abcbound.Equivalent
+module
+
+public import Abcbound.Equivalent
 
 /-!
 # The quality form of the abc conjecture
 -/
+
+@[expose] public section
 
 namespace Abcbound
 
@@ -32,23 +36,36 @@ theorem lt_abcQuality_iff {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hsum : a + b 
 /-- The quality form: for each `ε > 0`, only finitely many coprime positive triples
 with `a + b = c` have logarithmic quality strictly greater than `1 + ε`. -/
 def ABCConjectureQuality : Prop :=
-  ∀ ε : ℝ, 0 < ε → {t : ℕ × ℕ × ℕ | 0 < t.1 ∧ 0 < t.2.1 ∧ t.1.Coprime t.2.1 ∧
-    t.1 + t.2.1 = t.2.2 ∧ 1 + ε < abcQuality t.1 t.2.1 t.2.2}.Finite
+  ∀ ε : ℝ, 0 < ε → {t : ℕ × ℕ × ℕ | IsAbcTriple t.1 t.2.1 t.2.2 ∧
+    1 + ε < abcQuality t.1 t.2.1 t.2.2}.Finite
+
+/-- The quality form with the hypotheses written as in `abc.variants.quality` of
+google-deepmind/formal-conjectures: `c` positive and `{a, b, c}` pairwise coprime. -/
+def ABCConjectureQualityPairwise : Prop :=
+  ∀ ε : ℝ, 0 < ε → {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧
+    ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c ∧
+    abcQuality a b c > 1 + ε}.Finite
 
 /-- The finiteness form and the quality form of the abc conjecture are equivalent. -/
 theorem abcConjectureFinite_iff_quality : ABCConjectureFinite ↔ ABCConjectureQuality := by
   constructor
   · intro h ε hε
     apply (h ε hε).subset
-    rintro ⟨a, b, c⟩ ⟨ha, hb, hab, hsum, hq⟩
-    exact ⟨ha, hb, hab, hsum, (lt_abcQuality_iff ha hb hsum).mp hq⟩
+    rintro ⟨a, b, c⟩ ⟨ht, hq⟩
+    exact ⟨ht, (lt_abcQuality_iff ht.1 ht.2.1 ht.2.2.2).mp hq⟩
   · intro h ε hε
     apply (h ε hε).subset
-    rintro ⟨a, b, c⟩ ⟨ha, hb, hab, hsum, hr⟩
-    exact ⟨ha, hb, hab, hsum, (lt_abcQuality_iff ha hb hsum).mpr hr⟩
+    rintro ⟨a, b, c⟩ ⟨ht, hr⟩
+    exact ⟨ht, (lt_abcQuality_iff ht.1 ht.2.1 ht.2.2.2).mpr hr⟩
 
 /-- The constant form and the quality form of the abc conjecture are equivalent. -/
 theorem abcConjecture_iff_quality : ABCConjecture ↔ ABCConjectureQuality :=
   abcConjecture_iff_finite.trans abcConjectureFinite_iff_quality
+
+/-- The quality form is equivalent to its pairwise-coprime formulation. -/
+theorem abcConjectureQuality_iff_pairwise :
+    ABCConjectureQuality ↔ ABCConjectureQualityPairwise := by
+  simp only [ABCConjectureQuality, ABCConjectureQualityPairwise, isAbcTriple_iff_pairwise,
+    and_assoc, gt_iff_lt]
 
 end Abcbound

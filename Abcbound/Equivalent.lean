@@ -1,10 +1,19 @@
-import Abcbound.Radical
+module
+
+public import Abcbound.Radical
 
 /-!
 # Equivalent forms of the statement
 -/
 
+@[expose] public section
+
 namespace Abcbound
+
+/-- Coprime positive summands `a` and `b` with sum `c`. These are the hypotheses that
+`ABCConjecture` places on a triple. -/
+def IsAbcTriple (a b c : ℕ) : Prop :=
+  0 < a ∧ 0 < b ∧ a.Coprime b ∧ a + b = c
 
 /-- The constant form with the hypotheses written as in `abc.variants.lt_constant_mul` of
 google-deepmind/formal-conjectures: `c` positive and `{a, b, c}` pairwise coprime. -/
@@ -16,8 +25,15 @@ def ABCConjecturePairwise : Prop :=
 /-- The finiteness form: for every `ε > 0`, only finitely many coprime triples with `a + b = c`
 satisfy `rad (a * b * c) ^ (1 + ε) < c`. -/
 def ABCConjectureFinite : Prop :=
-  ∀ ε : ℝ, 0 < ε → {t : ℕ × ℕ × ℕ | 0 < t.1 ∧ 0 < t.2.1 ∧ t.1.Coprime t.2.1 ∧
-    t.1 + t.2.1 = t.2.2 ∧ (rad (t.1 * t.2.1 * t.2.2) : ℝ) ^ (1 + ε) < t.2.2}.Finite
+  ∀ ε : ℝ, 0 < ε → {t : ℕ × ℕ × ℕ | IsAbcTriple t.1 t.2.1 t.2.2 ∧
+    (rad (t.1 * t.2.1 * t.2.2) : ℝ) ^ (1 + ε) < t.2.2}.Finite
+
+/-- The finiteness form with the hypotheses written as in `abc` of
+google-deepmind/formal-conjectures: `c` positive and `{a, b, c}` pairwise coprime. -/
+def ABCConjectureFinitePairwise : Prop :=
+  ∀ ε : ℝ, 0 < ε → {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧
+    ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c ∧
+    (rad (a * b * c) : ℝ) ^ (1 + ε) < c}.Finite
 
 /-- When `0 < a` and `a + b = c`, pairwise coprimality of `{a, b, c}` reduces to `a.Coprime b`. -/
 theorem pairwise_coprime_iff {a b c : ℕ} (ha : 0 < a) (h : a + b = c) :
@@ -41,6 +57,15 @@ theorem pairwise_coprime_iff {a b c : ℕ} (ha : 0 < a) (h : a + b = c) :
         | exact absurd rfl hxy
         | assumption
         | exact Nat.Coprime.symm (by assumption)
+
+/-- The hypotheses of google-deepmind/formal-conjectures on a triple are those of `IsAbcTriple`. -/
+theorem isAbcTriple_iff_pairwise {a b c : ℕ} : IsAbcTriple a b c ↔
+    0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c := by
+  constructor
+  · rintro ⟨ha, hb, hc, hs⟩
+    exact ⟨ha, hb, by omega, (pairwise_coprime_iff ha hs).mpr hc, hs⟩
+  · rintro ⟨ha, hb, _, hp, hs⟩
+    exact ⟨ha, hb, (pairwise_coprime_iff ha hs).mp hp, hs⟩
 
 /-- The constant form is equivalent to its pairwise-coprime formulation. -/
 theorem abcConjecture_iff_pairwise : ABCConjecture ↔ ABCConjecturePairwise := by
@@ -66,7 +91,7 @@ theorem abcConjecture_of_finite (h : ABCConjectureFinite) : ABCConjecture := by
   by_cases hlt : (rad (a * b * c) : ℝ) ^ (1 + ε) < c
   · have hmem : (a, b, c) ∈ hfin.toFinset := by
       rw [Set.Finite.mem_toFinset]
-      exact ⟨ha, hb, hc, hsum, hlt⟩
+      exact ⟨⟨ha, hb, hc, hsum⟩, hlt⟩
     have hle : (c : ℝ) ≤ ∑ t ∈ hfin.toFinset, (t.2.2 : ℝ) :=
       Finset.single_le_sum (f := fun t : ℕ × ℕ × ℕ => (t.2.2 : ℝ))
         (fun _ _ => Nat.cast_nonneg _) hmem
@@ -80,7 +105,7 @@ theorem finite_of_abcConjecture (h : ABCConjecture) : ABCConjectureFinite := by
   obtain ⟨K, hK⟩ := h (ε / 2) (by positivity)
   apply (Set.finite_Iic ((⌈K * (K ^ (2 / ε)) ^ (1 + ε / 2)⌉₊, ⌈K * (K ^ (2 / ε)) ^ (1 + ε / 2)⌉₊,
     ⌈K * (K ^ (2 / ε)) ^ (1 + ε / 2)⌉₊) : ℕ × ℕ × ℕ)).subset
-  rintro ⟨a, b, c⟩ ⟨ha, hb, hc, hsum, hlt⟩
+  rintro ⟨a, b, c⟩ ⟨⟨ha, hb, hc, hsum⟩, hlt⟩
   simp only at ha hb hc hsum hlt
   have hr0 : (0 : ℝ) < rad (a * b * c) := by linarith [one_le_rad_cast (a * b * c)]
   have hlt2 := hK a b c ha hb hc hsum
@@ -111,5 +136,10 @@ theorem finite_of_abcConjecture (h : ABCConjecture) : ABCConjectureFinite := by
 /-- The constant form and the finiteness form of the abc conjecture are equivalent. -/
 theorem abcConjecture_iff_finite : ABCConjecture ↔ ABCConjectureFinite :=
   ⟨finite_of_abcConjecture, abcConjecture_of_finite⟩
+
+/-- The finiteness form is equivalent to its pairwise-coprime formulation. -/
+theorem abcConjectureFinite_iff_pairwise :
+    ABCConjectureFinite ↔ ABCConjectureFinitePairwise := by
+  simp only [ABCConjectureFinite, ABCConjectureFinitePairwise, isAbcTriple_iff_pairwise, and_assoc]
 
 end Abcbound

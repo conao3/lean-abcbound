@@ -1,5 +1,7 @@
-import Abcbound.Statement
-import Abcbound.Sanity
-import Abcbound.Radical
-import Abcbound.Equivalent
-import Abcbound.Quality
+module
+
+public import Abcbound.Statement
+public import Abcbound.Sanity
+public import Abcbound.Radical
+public import Abcbound.Equivalent
+public import Abcbound.Quality

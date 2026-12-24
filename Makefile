@@ -9,6 +9,7 @@ help:
 		'  check-source        Validate Lean source hygiene, versions, and audit guard tests' \
 		'  check-audit         Build, replay Abcbound in leanchecker, and diff axiom output' \
 		'  check-kernel-fresh  Replay Abcbound and transitive dependencies in leanchecker --fresh' \
+		'  check-links         Check the external links in the Markdown files with lychee' \
 		'  audit               Rebuild and update audit.expected after axiom validation passes' \
 		'  fmt                 Format Nix files with nix fmt'
 
@@ -21,7 +22,7 @@ check:
 # Run the Lean checks with an already populated Mathlib cache.
 .PHONY: check-local
 check-local: check-audit
-	lake env lean -DwarningAsError=true Test.lean
+	lake test --wfail
 
 .PHONY: check-source
 check-source:
@@ -48,6 +49,11 @@ check-audit: check-source
 check-kernel-fresh:
 	lake --wfail build
 	$(LEANCHECKER) --fresh Abcbound
+
+# External sites can fail independently of this repository, so this target stays out of check.
+.PHONY: check-links
+check-links:
+	lychee --no-progress --max-retries 3 --timeout 30 README.md AGENTS.md docs
 
 .PHONY: audit
 audit: check-source

@@ -1,8 +1,12 @@
-import Abcbound.Statement
+module
+
+public import Abcbound.Statement
 
 /-!
 # Basic facts about `rad`
 -/
+
+@[expose] public section
 
 namespace Abcbound
 
@@ -12,6 +16,10 @@ theorem rad_eq_radical (n : ℕ) : rad n = UniqueFactorizationMonoid.radical n :
 
 /-- By the empty product convention over `0.primeFactors = ∅`, `rad 0 = 1`. -/
 theorem rad_zero : rad 0 = 1 := by
+  simp [rad]
+
+/-- The radical of `1` is `1`. -/
+theorem rad_one : rad 1 = 1 := by
   simp [rad]
 
 /-- The radical of a prime number is the prime itself. -/
@@ -37,6 +45,10 @@ theorem rad_le {n : ℕ} (hn : n ≠ 0) : rad n ≤ n :=
 /-- The radical is multiplicative on coprime arguments. -/
 theorem rad_mul {a b : ℕ} (h : a.Coprime b) : rad (a * b) = rad a * rad b := by
   rw [rad, rad, rad, h.primeFactors_mul, Finset.prod_union h.disjoint_primeFactors]
+
+/-- The radical of a product divides the product of the radicals, without coprimality. -/
+theorem rad_mul_dvd (a b : ℕ) : rad (a * b) ∣ rad a * rad b := by
+  simpa only [rad_eq_radical] using UniqueFactorizationMonoid.radical_mul_dvd (a := a) (b := b)
 
 /-- Cast to `ℝ`, `rad n` is at least `1`. -/
 theorem one_le_rad_cast (n : ℕ) : (1 : ℝ) ≤ (rad n : ℝ) := by

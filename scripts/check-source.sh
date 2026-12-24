@@ -16,7 +16,7 @@ while [ "$#" -gt 0 ]; do
             audit_output=$2
             shift 2
             ;;
-        --count-theorems)
+        --count-declarations)
             mode=count
             shift
             ;;
@@ -94,7 +94,7 @@ strip_lean_comments() {
     ' "$@"
 }
 
-extract_theorems() {
+extract_declarations() {
     strip_lean_comments "$@" | awk '
     {
         line = $0
@@ -102,11 +102,11 @@ extract_theorems() {
         while (line ~ /^@\[[^]]*\][[:space:]]*/) {
             sub(/^@\[[^]]*\][[:space:]]*/, "", line)
         }
-        while (line ~ /^(private|protected|noncomputable|scoped|nonrec)[[:space:]]+/) {
-            sub(/^(private|protected|noncomputable|scoped|nonrec)[[:space:]]+/, "", line)
+        while (line ~ /^(public|private|protected|noncomputable|scoped|nonrec)[[:space:]]+/) {
+            sub(/^(public|private|protected|noncomputable|scoped|nonrec)[[:space:]]+/, "", line)
         }
-        if (line ~ /^(theorem|lemma)[[:space:]]+/) {
-            sub(/^(theorem|lemma)[[:space:]]+/, "", line)
+        if (line ~ /^(theorem|lemma|def|abbrev)[[:space:]]+/) {
+            sub(/^(theorem|lemma|def|abbrev)[[:space:]]+/, "", line)
             sub(/[[:space:]:({\[⦃].*/, "", line)
             if (line != "") {
                 print line
@@ -178,8 +178,8 @@ check_audited_against_output() {
         exit 1
     fi
 
-    theorems=$(extract_theorems "$@")
-    missing=$(printf '%s\n' "$theorems" | awk -v out="$out_file" '
+    declarations=$(extract_declarations "$@")
+    missing=$(printf '%s\n' "$declarations" | awk -v out="$out_file" '
         BEGIN {
             while ((getline line < out) > 0) {
                 if (line ~ /^'\''Abcbound\.[^'\'']+'\'' (does not depend on any axioms|depends on axioms: )/) {
@@ -199,7 +199,7 @@ check_audited_against_output() {
     ')
 
     if [ -n "$missing" ]; then
-        printf 'Unaudited theorems (missing from %s):\n%s\n' "$out_file" "$missing" >&2
+        printf 'Unaudited declarations (missing from %s):\n%s\n' "$out_file" "$missing" >&2
         exit 1
     fi
 }
@@ -218,7 +218,7 @@ all_files=$(
 
 if [ "$mode" = count ]; then
     # shellcheck disable=SC2086
-    extract_theorems $lib_files | awk 'NF > 0 { c++ } END { print c + 0 }'
+    extract_declarations $lib_files | awk 'NF > 0 { c++ } END { print c + 0 }'
     exit 0
 fi
 
@@ -226,7 +226,7 @@ if [ "$mode" = verify ]; then
     # shellcheck disable=SC2086
     check_audited_against_output "$audit_output" $lib_files
     # shellcheck disable=SC2086
-    expected_count=$(extract_theorems $lib_files | awk 'NF > 0 { c++ } END { print c + 0 }')
+    expected_count=$(extract_declarations $lib_files | awk 'NF > 0 { c++ } END { print c + 0 }')
     awk -v expected="$expected_count" -f scripts/check-axioms.awk "$audit_output"
     exit 0
 fi
@@ -235,12 +235,12 @@ check_versions
 # shellcheck disable=SC2086
 check_forbidden $all_files
 
-# Also verify Audit.lean mentions every library theorem outside comments before building.
+# Also verify Audit.lean mentions every library theorem and definition outside comments before building.
 stripped_audit=$(mktemp "${TMPDIR:-/tmp}/abcbound-audit-src.XXXXXX")
 trap 'rm -f "$stripped_audit"' EXIT
 strip_lean_comments Audit.lean > "$stripped_audit"
 # shellcheck disable=SC2086
-missing_in_src=$(extract_theorems $lib_files | awk -v src="$stripped_audit" '
+missing_in_src=$(extract_declarations $lib_files | awk -v src="$stripped_audit" '
     BEGIN {
         while ((getline line < src) > 0) {
             if (line ~ /^[[:space:]]*#print[[:space:]]+axioms[[:space:]]+Abcbound\./) {
@@ -261,7 +261,7 @@ rm -f "$stripped_audit"
 trap - EXIT
 
 if [ -n "$missing_in_src" ]; then
-    printf 'Unaudited theorems (missing #print axioms in Audit.lean):\n%s\n' "$missing_in_src" >&2
+    printf 'Unaudited declarations (missing #print axioms in Audit.lean):\n%s\n' "$missing_in_src" >&2
     exit 1
 fi
 

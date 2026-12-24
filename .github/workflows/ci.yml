@@ -28,3 +28,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-lean-
       - run: nix develop --command make check
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: cachix/install-nix-action@v32.1.1
+      - run: nix develop --command make check-links
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

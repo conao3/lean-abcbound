@@ -34,11 +34,11 @@
 
 END {
     if (!count) {
-        print "No theorem axiom reports found" > "/dev/stderr"
+        print "No axiom reports found" > "/dev/stderr"
         failed = 1
     }
     if (expected != "" && count != expected + 0) {
-        print "Expected " (expected + 0) " theorem axiom reports, got " count > "/dev/stderr"
+        print "Expected " (expected + 0) " axiom reports, got " count > "/dev/stderr"
         failed = 1
     }
     exit (failed + 0)

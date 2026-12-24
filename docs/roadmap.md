@@ -7,12 +7,12 @@ The goal is a theorem `Abcbound.abc : Abcbound.ABCConjecture` whose `#print axio
 | File | Content |
 |---|---|
 | `Abcbound/Statement.lean` | `rad` and `ABCConjecture` (constant form), over Mathlib alone |
-| `Abcbound/Sanity.lean` | `rad_one`, `rad_twelve`, `rad_one_mul_eight_mul_nine`, `rad_two_pow`, and `not_bound_without_coprime` (failure of the bound once coprimality is removed) |
-| `Abcbound/Radical.lean` | `rad_eq_radical`, `rad_zero`, `rad_prime`, `one_lt_rad_iff`, `rad_pos`, `rad_dvd`, `rad_le`, `rad_mul` for coprime factors, `one_le_rad_cast`, `rad_mul_mul_add` |
-| `Abcbound/Equivalent.lean` | `pairwise_coprime_iff`, `abcConjecture_iff_pairwise` (the hypotheses of formal-conjectures), `abcConjecture_of_finite`, `finite_of_abcConjecture`, and `abcConjecture_iff_finite` (the finiteness form) |
-| `Abcbound/Quality.lean` | `lt_abcQuality_iff` (pointwise quality threshold vs. strict power inequality), `abcConjectureFinite_iff_quality`, and `abcConjecture_iff_quality` (finiteness equivalences) |
+| `Abcbound/Sanity.lean` | `rad_two_pow`, `not_bound_without_coprime` (failure of the bound once coprimality is removed), and `not_bound_with_exponent_one` (failure of the bound at `ε = 0`) |
+| `Abcbound/Radical.lean` | `rad_eq_radical`, `rad_zero`, `rad_one`, `rad_prime`, `one_lt_rad_iff`, `rad_pos`, `rad_dvd`, `rad_le`, `rad_mul` for coprime factors, `rad_mul_dvd`, `one_le_rad_cast`, `rad_mul_mul_add` |
+| `Abcbound/Equivalent.lean` | `IsAbcTriple`, `pairwise_coprime_iff`, `isAbcTriple_iff_pairwise`, `abcConjecture_iff_pairwise` and `abcConjectureFinite_iff_pairwise` (the hypotheses of formal-conjectures), `abcConjecture_of_finite`, `finite_of_abcConjecture`, and `abcConjecture_iff_finite` (the finiteness form) |
+| `Abcbound/Quality.lean` | `lt_abcQuality_iff` (pointwise quality threshold vs. strict power inequality), `abcConjectureFinite_iff_quality` and `abcConjecture_iff_quality` (finiteness equivalences), and `abcConjectureQuality_iff_pairwise` (the hypotheses of formal-conjectures) |
 
-A proof of any one of `ABCConjecture`, `ABCConjecturePairwise`, `ABCConjectureFinite`, or `ABCConjectureQuality` closes the goal through these equivalences. The quality form uses the logarithmic threshold described in [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/ABC.lean).
+A proof of any one of `ABCConjecture`, `ABCConjectureFinite`, `ABCConjectureQuality`, or their pairwise-coprime versions `ABCConjecturePairwise`, `ABCConjectureFinitePairwise`, and `ABCConjectureQualityPairwise` closes the goal through these equivalences. The pairwise versions are the three statements of [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/dafc97c41c5b3807281840878d096534769e7876/FormalConjectures/Wikipedia/ABC.lean), and `Test.lean` checks that correspondence by `Iff.rfl`.
 
 ## Small steps inside this repository
 
@@ -20,9 +20,21 @@ Each item is a theorem to prove over Mathlib alone. The plan next to it is the i
 
 | Target | Plan |
 |---|---|
-| The exponent `1 + ε` is needed: `c < K * rad (a * b * c)` fails for every `K` | Use the triples `1 + (3 ^ (2 ^ n) - 1) = 3 ^ (2 ^ n)` for `n ≥ 1`, with `2 ^ (n + 2) ∣ 3 ^ (2 ^ n) - 1`. |
 | `ABCConjecture` implies that `x ^ n + y ^ n = z ^ n` has no coprime positive solutions for all large `n` | Apply the bound to `(x ^ n, y ^ n, z ^ n)` with `rad (x * y * z) ≤ z ^ 3`. Mathlib states the equation in `Mathlib/NumberTheory/FLT/Basic.lean`. |
 | The Szpiro conjecture for elliptic curves over `ℚ`, as a statement | Mathlib has minimal Weierstrass equations (`Mathlib/AlgebraicGeometry/EllipticCurve/Reduction.lean`) and heights (`Mathlib/NumberTheory/Height/`). The conductor of an elliptic curve is the definition to add first. |
+
+## External Lean proof
+
+[openai/math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean) publishes a Lean proof of the conjecture, built with Lean `v4.34.1` over Mathlib. Andrew Sutherland's [verification page](https://math.mit.edu/~drew/abc/), updated on 2026-12-15, reports on commit `d8a83e95f278`:
+
+- The solution modules compile, and `leanchecker` and lean4lean accept every module.
+- `#print axioms` lists `propext`, `Classical.choice`, and `Quot.sound` for each checked theorem.
+- Comparator accepts the solution against challenge files that import Mathlib alone, and several independent kernels accept the exported proof.
+- The `ClassicalABC` statements have the same text as those of formal-conjectures.
+
+The page states that whether the checked statements say what the papers claim is a separate question. The checks have not been repeated here.
+
+The three `ClassicalABC` statements correspond to `ABCConjectureFinitePairwise`, `ABCConjecturePairwise`, and `ABCConjectureQualityPairwise`, so a theorem with any of these types gives `ABCConjecture` through the equivalences in this library. This library depends on Mathlib only. Deriving `Abcbound.abc` from the external proof requires adding openai/math as a dependency and building both on one Lean and Mathlib version.
 
 ## The route through inter-universal Teichmüller theory
 
@@ -51,3 +63,17 @@ The Lean proof of the Riemann Hypothesis released on 20 November 2026 is the mod
 - Heights (`Mathlib/NumberTheory/Height/`) and elliptic curves (`Mathlib/AlgebraicGeometry/EllipticCurve/`).
 
 The paths refer to Mathlib `v4.35.0`.
+
+## External sources
+
+`make check-links` checks that these links resolve, and CI runs it on pushes to `master` and on pull requests. The dates record when each source was last retrieved.
+
+| Source | Retrieved |
+|---|---|
+| [openai/math scope document](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/383.md) | 2026-12-24 |
+| [abc verification page](https://math.mit.edu/~drew/abc/) | 2026-12-24 |
+| [formal-conjectures `ABC.lean`](https://github.com/google-deepmind/formal-conjectures/blob/dafc97c41c5b3807281840878d096534769e7876/FormalConjectures/Wikipedia/ABC.lean) | 2026-12-24 |
+| [Joint statement on the Riemann Hypothesis](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) | 2026-12-24 |
+| [Riemann Hypothesis verification files](https://math.mit.edu/~drew/grh/) | 2026-12-24 |
+| [Mochizuki's progress report](https://www.kurims.kyoto-u.ac.jp/~motizuki/Formalization%20of%20IUT%20(2026-04).pdf) | 2026-12-24 |
+| [LANA interim report](https://ncatlab.org/nlab/files/LANAProject-Report-July2026.pdf) | 2026-12-24 |

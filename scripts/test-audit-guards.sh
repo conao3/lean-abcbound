@@ -20,6 +20,8 @@ namespace Abcbound
 /-- Keep comments talking about sorry, axiom, #eval, and native_decide harmless. -/
 -- Another comment mentioning sorry and run_cmd.
 theorem base_ok : True := trivial
+/-- A definition is audited in the same way as a theorem. -/
+def base_def : Nat := 0
 end Abcbound
 EOF
     cat > "$dir/Abcbound/Nested/Sub.lean" <<'EOF'
@@ -30,6 +32,7 @@ EOF
     cat > "$dir/Audit.lean" <<'EOF'
 import Abcbound
 #print axioms Abcbound.base_ok
+#print axioms Abcbound.base_def
 #print axioms Abcbound.sub_ok
 EOF
     cat > "$dir/Test.lean" <<'EOF'
@@ -38,6 +41,7 @@ example : True := Abcbound.base_ok
 EOF
     cat > "$dir/audit.out" <<'EOF'
 'Abcbound.base_ok' does not depend on any axioms
+'Abcbound.base_def' does not depend on any axioms
 'Abcbound.sub_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
 EOF
 }
@@ -80,11 +84,21 @@ setup_fixture "$workdir/case2"
 printf '@[simp] protected noncomputable theorem hidden_thm : True := trivial\n' >> "$workdir/case2/Abcbound/Basic.lean"
 expect_fail "attributed modified unaudited theorem" sh -c "cd '$workdir/case2' && sh scripts/check-source.sh --no-self-test"
 
+for decl in 'def hidden_def : Nat := 0' '@[expose] public noncomputable def hidden_def : Nat := 0' 'abbrev hidden_def : Nat := 0' 'public theorem hidden_thm : True := trivial'; do
+    setup_fixture "$workdir/case2b"
+    printf '%s\n' "$decl" >> "$workdir/case2b/Abcbound/Basic.lean"
+    expect_fail "unaudited declaration: $decl" sh -c "cd '$workdir/case2b' && sh scripts/check-source.sh --no-self-test"
+done
+setup_fixture "$workdir/case2c"
+sed '/base_def/d' "$workdir/case2c/audit.out" > "$workdir/case2c/audit.missing"
+expect_fail "missing definition in actual audit output" sh -c "cd '$workdir/case2c' && sh scripts/check-source.sh --verify-output audit.missing"
+
 # 3. Block-commented #print axioms spoofing in Audit.lean fails both source and output verification.
 setup_fixture "$workdir/case3"
 cat > "$workdir/case3/Audit.lean" <<'EOF'
 import Abcbound
 #print axioms Abcbound.base_ok
+#print axioms Abcbound.base_def
 /-
 #print axioms Abcbound.sub_ok
 -/
@@ -97,6 +111,7 @@ expect_fail "missing theorem in actual audit output" sh -c "cd '$workdir/case3' 
 setup_fixture "$workdir/case4"
 cat > "$workdir/case4/audit.bad_ax" <<'EOF'
 'Abcbound.base_ok' depends on axioms: [sorryAx]
+'Abcbound.base_def' does not depend on any axioms
 'Abcbound.sub_ok' depends on axioms: [propext]
 EOF
 expect_fail "non-standard axiom sorryAx" sh -c "cd '$workdir/case4' && sh scripts/check-source.sh --verify-output audit.bad_ax"
@@ -111,7 +126,7 @@ expect_fail "duplicate theorem report in check-axioms.awk" awk -v expected=2 -f 
 
 # 6. Count mismatch fails.
 setup_fixture "$workdir/case6"
-expect_fail "count mismatch in check-axioms.awk" awk -v expected=3 -f "$repo_root/scripts/check-axioms.awk" "$workdir/case6/audit.out"
+expect_fail "count mismatch in check-axioms.awk" awk -v expected=4 -f "$repo_root/scripts/check-axioms.awk" "$workdir/case6/audit.out"
 
 # 7. Version mismatch fails.
 setup_fixture "$workdir/case7"

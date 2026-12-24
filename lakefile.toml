@@ -1,5 +1,13 @@
 name = "abcbound"
+version = "0.1.0"
+description = "The abc conjecture stated in Lean 4 against Mathlib, with checks on what the statement says"
+keywords = ["math", "number-theory", "abc-conjecture"]
+homepage = "https://github.com/conao3/lean-abcbound"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+readmeFile = "README.md"
 defaultTargets = ["Abcbound"]
+testDriver = "Test"
 
 [leanOptions]
 autoImplicit = false
@@ -12,3 +20,6 @@ rev = "v4.35.0"
 
 [[lean_lib]]
 name = "Abcbound"
+
+[[lean_lib]]
+name = "Test"

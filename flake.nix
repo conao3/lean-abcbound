@@ -14,27 +14,35 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         "x86_64-linux"
+        "aarch64-linux"
         "aarch64-darwin"
       ];
 
       imports = [ inputs.treefmt-nix.flakeModule ];
 
       perSystem =
-        { pkgs, system, ... }:
+        {
+          lib,
+          pkgs,
+          ...
+        }:
         let
           # Mathlib's cached oleans require the Lean build pinned by lean-toolchain.
           adapter = pkgs.writeShellScript "leankeel-adapter" ''
             exec ${pkgs.elan}/bin/lean --run ${inputs.leankeel}/native/Main.lean
           '';
-          upstreamLeankeel = inputs.leankeel.packages.${system}.default;
-          leankeel = pkgs.symlinkJoin {
-            name = "leankeel";
-            paths = [ upstreamLeankeel ];
+          # Built from the locked source because upstream publishes no aarch64-linux package.
+          # Upstream runs its own test suite, which needs the Nixpkgs Lean toolchain.
+          leankeel = pkgs.rustPlatform.buildRustPackage {
+            pname = "leankeel";
+            version = (lib.importTOML "${inputs.leankeel}/Cargo.toml").package.version;
+            src = inputs.leankeel;
+            cargoLock.lockFile = "${inputs.leankeel}/Cargo.lock";
             nativeBuildInputs = [ pkgs.makeWrapper ];
-            postBuild = ''
-              rm "$out/bin/leankeel"
-              makeWrapper "${upstreamLeankeel}/bin/.leankeel-wrapped" "$out/bin/leankeel" \
-                --set LEANKEEL_ADAPTER "${adapter}"
+            env.LEANFRAN_OFFLINE = "1";
+            doCheck = false;
+            postInstall = ''
+              wrapProgram "$out/bin/leankeel" --set LEANKEEL_ADAPTER "${adapter}"
             '';
           };
         in
@@ -46,7 +54,42 @@
               git
               gnumake
               leankeel
+              lychee
             ];
+          };
+
+          # The Lake package source. The Lean build needs elan and the Mathlib cache, which the
+          # Nix sandbox cannot download, so `make check` in the devShell builds and checks it.
+          packages.default = pkgs.stdenvNoCC.mkDerivation {
+            pname = "abcbound-source";
+            version = (lib.importTOML ./lakefile.toml).version;
+            src = lib.fileset.toSource {
+              root = ./.;
+              fileset = lib.fileset.unions [
+                ./Abcbound.lean
+                ./Abcbound
+                ./Audit.lean
+                ./LICENSE
+                ./README.md
+                ./Test.lean
+                ./lake-manifest.json
+                ./lakefile.toml
+                ./lean-toolchain
+              ];
+            };
+            dontConfigure = true;
+            dontBuild = true;
+            installPhase = ''
+              runHook preInstall
+              mkdir -p "$out"
+              cp -r . "$out/"
+              runHook postInstall
+            '';
+            meta = {
+              description = "Lake package source of abcbound";
+              homepage = "https://github.com/conao3/lean-abcbound";
+              license = lib.licenses.asl20;
+            };
           };
 
           treefmt.programs.nixfmt.enable = true;

@@ -22,13 +22,30 @@
 
 # abcbound
 
-abcbound states the abc conjecture of Masser and Oesterlé in Lean 4 against Mathlib. It also collects theorems that check the statement says what we intend.
+**Problem.** A formal statement of the abc conjecture can miss its intended meaning through one hypothesis, one boundary value, or one exponent, and a Lean proof is only as good as the statement it proves.
 
-The name pairs `abc` with `bound`, referring directly to the inequality bound stated by the conjecture rather than claiming a completed proof.
+**Solution.** abcbound states the conjecture of Masser and Oesterlé over Mathlib alone and proves theorems that pin down what the statement says. One command checks all of it:
+
+```console
+$ nix develop --command make check
+```
+
+**Before and after.**
+
+| Question about the statement | Reading the definition alone | With abcbound |
+|---|---|---|
+| Is it the statement in formal-conjectures? | Compare hypotheses by hand | Equivalences with all three formulations, checked against their text in `Test.lean` |
+| Is coprimality needed? | Trust the literature | `not_bound_without_coprime` |
+| Is the exponent `1 + ε` needed? | Trust the literature | `not_bound_with_exponent_one` |
+| Which axioms are used? | Run `#print axioms` yourself | `audit.expected` covers every definition and theorem |
+
+The name joins `abc` with the `bound` in the inequality.
 
 ## Status
 
-`Abcbound.ABCConjecture` is a `Prop`, and the conjecture is still open. The goal of this repository is a proof of it. We'll count the goal as reached when the library contains a theorem `Abcbound.abc : Abcbound.ABCConjecture` and its `#print axioms` output lists `propext`, `Classical.choice`, and `Quot.sound` only.
+`Abcbound.ABCConjecture` is a `Prop`, and this library contains no proof of it. The goal is a theorem `Abcbound.abc : Abcbound.ABCConjecture` whose `#print axioms` output lists `propext`, `Classical.choice`, and `Quot.sound` only.
+
+[openai/math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean) publishes a Lean development that is reported to prove the conjecture. Andrew Sutherland's [verification page](https://math.mit.edu/~drew/abc/) (updated 2026-12-15, consulted 2026-12-24) reports that the development passes every check, including independent kernels. The page reports that the checked statements have the same text as those in formal-conjectures. abcbound neither imports nor rechecks that proof. [docs/roadmap.md](docs/roadmap.md#external-lean-proof) records how its statements relate to the ones here.
 
 ## The statement
 
@@ -42,7 +59,15 @@ def ABCConjecture : Prop :=
     (c : ℝ) < K * (rad (a * b * c) : ℝ) ^ (1 + ε)
 ```
 
-This is the constant form of the conjecture. Unlike `abc.variants.lt_constant_mul` in [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/ABC.lean), which assumes `0 < c` and `{a, b, c}` pairwise coprime, `ABCConjecture` states the hypotheses as `0 < a`, `0 < b`, and `a.Coprime b`; `abcConjecture_iff_pairwise` in `Abcbound/Equivalent.lean` proves that the two formulations are equivalent.
+This is the constant form of the conjecture. [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/dafc97c41c5b3807281840878d096534769e7876/FormalConjectures/Wikipedia/ABC.lean) states three forms, each assuming `0 < c` and `{a, b, c}` pairwise coprime where `ABCConjecture` assumes `a.Coprime b`. Each form has a counterpart here:
+
+| formal-conjectures | Same hypotheses | Reduced hypotheses | Equivalence |
+|---|---|---|---|
+| `ABC.abc` | `ABCConjectureFinitePairwise` | `ABCConjectureFinite` | `abcConjectureFinite_iff_pairwise` |
+| `ABC.abc.variants.lt_constant_mul` | `ABCConjecturePairwise` | `ABCConjecture` | `abcConjecture_iff_pairwise` |
+| `ABC.abc.variants.quality` | `ABCConjectureQualityPairwise` | `ABCConjectureQuality` | `abcConjectureQuality_iff_pairwise` |
+
+`Test.lean` restates the three external statements and checks by `Iff.rfl` that each one is the proposition in the second column.
 
 ## Usage
 
@@ -64,12 +89,14 @@ import Abcbound.Statement
 
 ## Checked results
 
-- `Abcbound/Sanity.lean`: values of `rad` on concrete inputs (`rad_one`, `rad_twelve`, `rad_one_mul_eight_mul_nine`), powers of two (`rad_two_pow`), and `not_bound_without_coprime`. That theorem shows the bound fails once you drop the coprimality hypothesis, with `2 ^ n + 2 ^ n = 2 ^ (n + 1)` as the witness.
-- `Abcbound/Radical.lean`: agreement with Mathlib's `UniqueFactorizationMonoid.radical` on `ℕ` (`rad_eq_radical`), boundary and prime values (`rad_zero`, `rad_prime`), positivity and thresholds (`rad_pos`, `one_le_rad_cast`, `one_lt_rad_iff`), divisibility and the upper bound (`rad_dvd`, `rad_le`), and multiplication for coprime factors (`rad_mul`, `rad_mul_mul_add`).
-- `Abcbound/Equivalent.lean`: `pairwise_coprime_iff`, `abcConjecture_iff_pairwise`, `abcConjecture_of_finite`, `finite_of_abcConjecture`, and `abcConjecture_iff_finite`. `abcConjecture_iff_pairwise` connects `ABCConjecture` to the formulation with `0 < c` and `{a, b, c}` pairwise coprime (`ABCConjecturePairwise`), and `abcConjecture_iff_finite` connects it to the form where, for every `ε > 0`, finitely many coprime triples satisfy `rad (a * b * c) ^ (1 + ε) < c` (`ABCConjectureFinite`).
-- `Abcbound/Quality.lean`: `abcQuality a b c` is `log c / log (rad (a * b * c))`. For positive summands with `a + b = c`, `lt_abcQuality_iff` proves that the quality exceeds `q` exactly when `rad (a * b * c) ^ q < c`. The resulting quality finiteness statement (`ABCConjectureQuality`) is equivalent to the other forms (`abcConjectureFinite_iff_quality`, `abcConjecture_iff_quality`); the equivalence does not prove either statement.
+- `Abcbound/Radical.lean`: agreement with Mathlib's `UniqueFactorizationMonoid.radical` on `ℕ` (`rad_eq_radical`), boundary and prime values (`rad_zero`, `rad_one`, `rad_prime`), positivity and thresholds (`rad_pos`, `one_le_rad_cast`, `one_lt_rad_iff`), divisibility and the upper bound (`rad_dvd`, `rad_le`), and products (`rad_mul` and `rad_mul_mul_add` for coprime factors, `rad_mul_dvd` in general).
+- `Abcbound/Sanity.lean`: powers of two (`rad_two_pow`) and two theorems showing that weakened statements are false. `not_bound_without_coprime` drops the coprimality hypothesis, with `2 ^ n + 2 ^ n = 2 ^ (n + 1)` as the witness. `not_bound_with_exponent_one` lowers the exponent `1 + ε` to `1`, with `1 + (3 ^ (2 ^ n) - 1) = 3 ^ (2 ^ n)` as the witness.
+- `Abcbound/Equivalent.lean`: the predicate `IsAbcTriple` for the hypotheses on a triple, and `ABCConjectureFinite`, the form where, for every `ε > 0`, finitely many triples satisfy `rad (a * b * c) ^ (1 + ε) < c`. `abcConjecture_of_finite`, `finite_of_abcConjecture`, and `abcConjecture_iff_finite` connect it to `ABCConjecture`. `pairwise_coprime_iff`, `isAbcTriple_iff_pairwise`, `abcConjecture_iff_pairwise`, and `abcConjectureFinite_iff_pairwise` connect the reduced and pairwise hypotheses.
+- `Abcbound/Quality.lean`: `abcQuality a b c` is `log c / log (rad (a * b * c))`. For positive summands with `a + b = c`, `lt_abcQuality_iff` proves that the quality exceeds `q` exactly when `rad (a * b * c) ^ q < c`. The resulting quality finiteness statement (`ABCConjectureQuality`) is equivalent to the other forms (`abcConjectureFinite_iff_quality`, `abcConjecture_iff_quality`, `abcConjectureQuality_iff_pairwise`); the equivalence does not prove either statement.
 
-`audit.expected` records the axioms each of these theorems depends on.
+Checks on concrete numbers, such as `rad 12 = 6`, are examples in `Test.lean` and are not part of the public API.
+
+`audit.expected` records the axioms that each definition and theorem of the library depends on.
 
 ## Where to continue
 
@@ -77,13 +104,15 @@ import Abcbound.Statement
 
 ## Commands
 
-```console
-$ nix develop --command make check
-```
-
-`make check` checks flake formatting and obtains the prebuilt Mathlib cache. It then runs `make check-local`, which validates source hygiene and version alignment (`make check-source`), builds the library with warnings treated as errors, replays the compiled `Abcbound` module in `leanchecker`, checks the library, audit, and examples with leankeel, validates the axiom audit against the allowed Lean axioms and `audit.expected`, and type-checks the public API examples in `Test.lean`. With Mathlib and Lean already available, run `make check-local` directly to skip the cache download and Nix formatting check. `make check-kernel-fresh` replays `Abcbound` together with its transitive dependencies in `leanchecker --fresh`, and `make help` lists all available targets. `make audit` updates `audit.expected` only after the build, kernel replay, and axiom validation pass.
+`make check` checks flake formatting and obtains the prebuilt Mathlib cache. It then runs `make check-local`, which validates source hygiene and version alignment (`make check-source`), builds the library with warnings treated as errors, replays the compiled `Abcbound` module in `leanchecker`, checks the library, audit, and examples with leankeel, validates the axiom audit against the allowed Lean axioms and `audit.expected`, and type-checks the public API examples in `Test.lean` with `lake test`. With Mathlib and Lean already available, run `make check-local` directly to skip the cache download and Nix formatting check. `make check-kernel-fresh` replays `Abcbound` together with its transitive dependencies in `leanchecker --fresh`, `make check-links` checks the external links in the documentation, and `make help` lists all available targets. `make audit` updates `audit.expected` only after the build, kernel replay, and axiom validation pass.
 
 The six rules in `leankeel.toml` reject proof holes, custom and nonstandard axioms, unsafe declarations, external declarations, and `implementedBy` overrides.
+
+`nix build --no-link .#default` packages the Lake source of the library. The flake supports `x86_64-linux`, `aarch64-linux`, and `aarch64-darwin`.
+
+## Trust boundary
+
+`flake.lock` pins the Nix tools: elan, leankeel, and lychee. Two downloads happen outside it. elan fetches the Lean release named in `lean-toolchain`, and `lake exe cache get` fetches prebuilt Mathlib `.olean` files for the revision pinned in `lake-manifest.json`. `make check` therefore trusts the Lean release server, the Mathlib cache, and TLS, and it replays only the `Abcbound` modules in the kernel. `make check-kernel-fresh` also replays the Mathlib declarations they depend on, which leaves the Lean release itself as the trusted part. To avoid the prebuilt files altogether, skip `lake exe cache get` and run `lake build`, which compiles Mathlib from source, before `make check-local`.
 
 ## License
 
