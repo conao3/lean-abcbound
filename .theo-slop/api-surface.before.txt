@@ -1,0 +1,50 @@
+-- Abcbound/Statement.lean
+def Abcbound.rad (n : ℕ) : ℕ
+def Abcbound.ABCConjecture : Prop
+-- Abcbound/Radical.lean
+theorem Abcbound.rad_eq_radical (n : ℕ) : rad n = UniqueFactorizationMonoid.radical n
+theorem Abcbound.rad_zero : rad 0 = 1
+theorem Abcbound.rad_one : rad 1 = 1
+theorem Abcbound.rad_prime {p : ℕ} (hp : p.Prime) : rad p = p
+theorem Abcbound.one_lt_rad_iff {n : ℕ} : 1 < rad n ↔ 1 < n
+theorem Abcbound.rad_pos (n : ℕ) : 0 < rad n
+theorem Abcbound.rad_dvd (n : ℕ) : rad n ∣ n
+theorem Abcbound.rad_le {n : ℕ} (hn : n ≠ 0) : rad n ≤ n
+theorem Abcbound.rad_mul {a b : ℕ} (h : a.Coprime b) : rad (a * b) = rad a * rad b
+theorem Abcbound.rad_mul_dvd (a b : ℕ) : rad (a * b) ∣ rad a * rad b
+theorem Abcbound.one_le_rad_cast (n : ℕ) : (1 : ℝ) ≤ (rad n : ℝ)
+theorem Abcbound.rad_mul_mul_add {a b : ℕ} (h : a.Coprime b) :
+    rad (a * b * (a + b)) = rad a * rad b * rad (a + b)
+-- Abcbound/Sanity.lean
+theorem Abcbound.rad_two_pow {n : ℕ} (hn : n ≠ 0) : rad (2 ^ n) = 2
+theorem Abcbound.not_bound_without_coprime :
+    ¬ ∀ ε : ℝ, 0 < ε → ∃ K : ℝ, ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c →
+      (c : ℝ) < K * (rad (a * b * c) : ℝ) ^ (1 + ε)
+theorem Abcbound.not_bound_with_exponent_one :
+    ¬ ∃ K : ℝ, ∀ a b c : ℕ, 0 < a → 0 < b → a.Coprime b → a + b = c →
+      (c : ℝ) < K * (rad (a * b * c) : ℝ)
+-- Abcbound/Equivalent.lean
+def Abcbound.IsAbcTriple (a b c : ℕ) : Prop
+def Abcbound.ABCConjecturePairwise : Prop
+def Abcbound.ABCConjectureFinite : Prop
+def Abcbound.ABCConjectureFinitePairwise : Prop
+theorem Abcbound.pairwise_coprime_iff {a b c : ℕ} (ha : 0 < a) (h : a + b = c) :
+    ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ↔ a.Coprime b
+theorem Abcbound.isAbcTriple_iff_pairwise {a b c : ℕ} : IsAbcTriple a b c ↔
+    0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c
+theorem Abcbound.abcConjecture_iff_pairwise : ABCConjecture ↔ ABCConjecturePairwise
+theorem Abcbound.abcConjecture_of_finite (h : ABCConjectureFinite) : ABCConjecture
+theorem Abcbound.finite_of_abcConjecture (h : ABCConjecture) : ABCConjectureFinite
+theorem Abcbound.abcConjecture_iff_finite : ABCConjecture ↔ ABCConjectureFinite
+theorem Abcbound.abcConjectureFinite_iff_pairwise :
+    ABCConjectureFinite ↔ ABCConjectureFinitePairwise
+-- Abcbound/Quality.lean
+noncomputable def Abcbound.abcQuality (a b c : ℕ) : ℝ
+theorem Abcbound.lt_abcQuality_iff {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hsum : a + b = c)
+    {q : ℝ} : q < abcQuality a b c ↔ (rad (a * b * c) : ℝ) ^ q < c
+def Abcbound.ABCConjectureQuality : Prop
+def Abcbound.ABCConjectureQualityPairwise : Prop
+theorem Abcbound.abcConjectureFinite_iff_quality : ABCConjectureFinite ↔ ABCConjectureQuality
+theorem Abcbound.abcConjecture_iff_quality : ABCConjecture ↔ ABCConjectureQuality
+theorem Abcbound.abcConjectureQuality_iff_pairwise :
+    ABCConjectureQuality ↔ ABCConjectureQualityPairwise

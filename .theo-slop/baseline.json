@@ -1,0 +1,57 @@
+{
+  "base": "fd6feed9a6314f272d4251f49ba4f32fab3de029",
+  "environment": "Codex Cloud VM",
+  "command": "make check-source",
+  "runs": [
+    {
+      "exit": 0,
+      "wall_ns": 1011242724
+    },
+    {
+      "exit": 0,
+      "wall_ns": 1165804692
+    },
+    {
+      "exit": 0,
+      "wall_ns": 1447421467
+    },
+    {
+      "exit": 0,
+      "wall_ns": 1897970202
+    },
+    {
+      "exit": 0,
+      "wall_ns": 1585773341
+    },
+    {
+      "exit": 0,
+      "wall_ns": 1154699240
+    },
+    {
+      "exit": 0,
+      "wall_ns": 1481006048
+    },
+    {
+      "exit": 0,
+      "wall_ns": 1486815232
+    },
+    {
+      "exit": 0,
+      "wall_ns": 1337588968
+    },
+    {
+      "exit": 0,
+      "wall_ns": 1236798290
+    }
+  ],
+  "median_ns": 1392505217.5,
+  "failures": 0,
+  "missing": [
+    "lean",
+    "lake",
+    "elan",
+    "nix",
+    "leankeel"
+  ],
+  "lean_tests": "lake test --wfail unavailable, no Lean flake estimate"
+}

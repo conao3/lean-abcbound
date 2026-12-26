@@ -1,0 +1,49 @@
+{
+  "stage": 1,
+  "scope": "Full review covers Abcbound.lean, the five modules listed in api-surface.before.txt, Audit.lean, Test.lean, audit.expected, all three scripts, Makefile, flake.nix, Lake and leankeel configuration, ci.yml and actions.lock.",
+  "assessment": "No infallible tests, redundant wrappers, dead legacy paths or fixed sleeps identified. The 26 Lean examples check types, computations, counterexamples and external formulations. Iff.rfl requires definitional equality. The guard fixtures exercise both successful and failing commands. Public equivalences provide named API statements.",
+  "findings": [
+    {
+      "id": 1,
+      "category": "bug",
+      "location": "scripts/check-source.sh:97-116",
+      "title": "Multiline declarations escape the audit",
+      "evidence": "In a temporary checkout append namespace Abcbound, theorem, extra : True := trivial and end Abcbound on separate lines to Abcbound.lean. Both sh scripts/check-source.sh --no-self-test and sh scripts/check-source.sh --verify-output audit.expected exit 0 with no report for extra. The extractor requires the keyword and name on one line. Test both modes with a split declaration."
+    },
+    {
+      "id": 2,
+      "category": "bug",
+      "location": "scripts/check-source.sh:55-56,157-158",
+      "title": "String literals trigger the proof guard",
+      "evidence": "Appending example : String := \"sorry\" to Abcbound.lean in isolation makes sh scripts/check-source.sh --no-self-test exit 1. The scanner preserves quoted text and grep treats the string as proof syntax. Test quoted text alongside an actual forbidden token."
+    },
+    {
+      "id": 3,
+      "category": "duplication",
+      "location": "scripts/check-source.sh:181,227-229",
+      "title": "Verification extracts the same declarations twice",
+      "evidence": "The membership check builds a declaration list. The count check scans all library files again. A shared list must preserve empty input handling. See 10wh.md for timing."
+    },
+    {
+      "id": 4,
+      "category": "duplication",
+      "location": "scripts/check-axioms.awk:3-7,12-16",
+      "title": "Duplicate report accounting",
+      "evidence": "Both accepted report formats repeat the count increment and duplicate name check. A common function must retain detection across mixed formats and exclude malformed lines."
+    },
+    {
+      "id": 5,
+      "category": "duplication",
+      "location": "Makefile:38-46,60-68",
+      "title": "Two recipes share the audit pipeline",
+      "evidence": "check-audit and audit share build, replay, lint, temporary output and validation. Only the final diff or install differs. Keep the read-only comparison separate from snapshot updates. CI invokes only check-audit through check-local."
+    },
+    {
+      "id": 6,
+      "category": "comment",
+      "location": "Abcbound/Radical.lean:21-22,37-38",
+      "title": "Two docstrings restate the theorem",
+      "evidence": "The descriptions of rad_one and rad_dvd repeat the signatures. They also supply English text for generated documentation. Retain pending independent review."
+    }
+  ]
+}
