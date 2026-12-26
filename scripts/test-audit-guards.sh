@@ -79,6 +79,17 @@ setup_fixture "$workdir/case1b"
 printf '#eval 1 + 1\n' >> "$workdir/case1b/Test.lean"
 expect_fail "#eval in Test.lean" sh -c "cd '$workdir/case1b' && sh scripts/check-source.sh --no-self-test"
 
+# Ordinary strings are harmless, but a proof after the closing quote is still checked.
+setup_fixture "$workdir/strings"
+(
+    cd "$workdir/strings"
+    printf '%s\n' 'example : String := "sorry"' >> Test.lean
+    printf '%s\n' 'example : String := "escaped \" sorry -- /-"' >> Test.lean
+    expect_pass "quoted sorry" sh scripts/check-source.sh --no-self-test
+    printf '%s\n' 'example : "sorry" = "sorry" := by sorry' >> Test.lean
+    expect_fail "sorry after string" sh scripts/check-source.sh --no-self-test
+)
+
 # 2. Modified/attributed unaudited theorem fails.
 setup_fixture "$workdir/case2"
 printf '@[simp] protected noncomputable theorem hidden_thm : True := trivial\n' >> "$workdir/case2/Abcbound/Basic.lean"
@@ -92,6 +103,25 @@ done
 setup_fixture "$workdir/case2c"
 sed '/base_def/d' "$workdir/case2c/audit.out" > "$workdir/case2c/audit.missing"
 expect_fail "missing definition in actual audit output" sh -c "cd '$workdir/case2c' && sh scripts/check-source.sh --verify-output audit.missing"
+
+# A declaration name can follow the keyword on a later line.
+setup_fixture "$workdir/split"
+(
+    cd "$workdir/split"
+    cat >> Abcbound/Basic.lean <<'EOF'
+namespace Abcbound
+theorem
+  -- The name follows a comment.
+  extra : True := trivial
+end Abcbound
+EOF
+    expect_fail "unlisted split theorem" sh scripts/check-source.sh --no-self-test
+    expect_fail "unreported split theorem" sh scripts/check-source.sh --verify-output audit.out
+    printf '#print axioms Abcbound.extra\n' >> Audit.lean
+    printf "'Abcbound.extra' does not depend on any axioms\n" >> audit.out
+    expect_pass "listed split theorem" sh scripts/check-source.sh --no-self-test
+    expect_pass "reported split theorem" sh scripts/check-source.sh --verify-output audit.out
+)
 
 # 3. Block-commented #print axioms spoofing in Audit.lean fails both source and output verification.
 setup_fixture "$workdir/case3"

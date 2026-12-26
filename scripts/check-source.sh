@@ -31,7 +31,7 @@ while [ "$#" -gt 0 ]; do
     esac
 done
 
-strip_lean_comments() {
+strip_lean_comments_and_strings() {
     awk '
     BEGIN { depth = 0; in_str = 0 }
     {
@@ -53,29 +53,33 @@ strip_lean_comments() {
                     i++
                 }
             } else if (in_str) {
-                out = out c
-                if (c == "\\") {
-                    if (i < len) {
-                        out = out substr(line, i + 1, 1)
-                        i += 2
-                    } else {
-                        i++
+                # Keep interpolated strings visible because they can contain terms.
+                if (interpolated) {
+                    out = out c
+                }
+                if (c == "\\" && i < len) {
+                    i++
+                    if (interpolated) {
+                        out = out substr(line, i, 1)
                     }
                 } else if (c == "\"") {
                     in_str = 0
-                    i++
-                } else {
-                    i++
                 }
+                i++
             } else {
                 if (two == "--") {
                     break
                 } else if (two == "/-") {
                     depth = 1
                     i += 2
+                } else if (substr(line, i, 3) == "\047\"\047") {
+                    # A double quote in a character literal does not open a string.
+                    out = out " "
+                    i += 3
                 } else if (c == "\"") {
                     in_str = 1
-                    out = out c
+                    interpolated = (i > 1 && substr(line, i - 1, 1) == "!")
+                    out = out (interpolated ? c : " ")
                     i++
                 } else {
                     out = out c
@@ -95,18 +99,20 @@ strip_lean_comments() {
 }
 
 extract_declarations() {
-    strip_lean_comments "$@" | awk '
+    strip_lean_comments_and_strings "$@" | awk '
     {
         line = $0
         sub(/^[[:space:]]+/, "", line)
+        if (line == "") next
         while (line ~ /^@\[[^]]*\][[:space:]]*/) {
             sub(/^@\[[^]]*\][[:space:]]*/, "", line)
         }
         while (line ~ /^(public|private|protected|noncomputable|scoped|nonrec)[[:space:]]+/) {
             sub(/^(public|private|protected|noncomputable|scoped|nonrec)[[:space:]]+/, "", line)
         }
-        if (line ~ /^(theorem|lemma|def|abbrev)[[:space:]]+/) {
-            sub(/^(theorem|lemma|def|abbrev)[[:space:]]+/, "", line)
+        if (pending || sub(/^(theorem|lemma|def|abbrev)([[:space:]]+|$)/, "", line)) {
+            pending = (line == "")
+            if (pending) next
             sub(/[[:space:]:({\[⦃].*/, "", line)
             if (line != "") {
                 print line
@@ -154,7 +160,7 @@ check_forbidden() {
 
     failed=0
     for f in "$@"; do
-        strip_lean_comments "$f" > "$tmp_stripped"
+        strip_lean_comments_and_strings "$f" > "$tmp_stripped"
         matches=$(grep -nE '(^|[^[:alnum:]_'\''])(sorry|admit|native_decide|run_cmd|elab|ofReduceBool|ofReduceNat|trustCompiler)([^[:alnum:]_'\'']|$)|(^|[^[:alnum:]_'\''])#eval([^[:alnum:]_'\'']|$)|(^|[[:space:]])axiom([[:space:]]|$)' "$tmp_stripped" || true)
         if [ -n "$matches" ]; then
             printf '%s\n' "$matches" | sed "s|^|$f:|" >&2
@@ -238,7 +244,7 @@ check_forbidden $all_files
 # Also verify Audit.lean mentions every library theorem and definition outside comments before building.
 stripped_audit=$(mktemp "${TMPDIR:-/tmp}/abcbound-audit-src.XXXXXX")
 trap 'rm -f "$stripped_audit"' EXIT
-strip_lean_comments Audit.lean > "$stripped_audit"
+strip_lean_comments_and_strings Audit.lean > "$stripped_audit"
 # shellcheck disable=SC2086
 missing_in_src=$(extract_declarations $lib_files | awk -v src="$stripped_audit" '
     BEGIN {
